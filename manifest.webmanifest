@@ -1,0 +1,1 @@
+{"name":"Fuga nel traffico","short_name":"Fuga","lang":"it","start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"background_color":"#1b1430","theme_color":"#1b1430","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
