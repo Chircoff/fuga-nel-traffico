@@ -1,230 +1,239 @@
 # Fuga nel traffico
 
-Gioco di guida 3D nel browser: otto auto, nove strade ispirate a nove regioni italiane, cinque chilometri di traffico da schivare.
+**English** | [Italiano](README.it.md)
 
-**[Gioca ora](https://chircoff.github.io/fuga-nel-traffico/)**, da computer o da telefono, senza installare nulla.
+A 3D driving game in the browser: eight cars, nine roads inspired by nine Italian regions, five kilometres of traffic to dodge. The title means "Escape through traffic".
 
-![Una Delta gialla in corsa lungo la costa ligure](immagini/corsa-liguria.jpg)
+**[Play now](https://chircoff.github.io/fuga-nel-traffico/?lang=en)** on a computer or a phone, with nothing to install.
 
-## Indice
+![A yellow Delta racing along the Ligurian coast](images/race-liguria.jpg)
 
-- [Come si gioca](#come-si-gioca)
-- [Il flusso del gioco](#il-flusso-del-gioco)
-- [Dentro una corsa](#dentro-una-corsa)
-- [Le auto](#le-auto)
-- [Le regioni](#le-regioni)
-- [Come è fatto](#come-è-fatto)
-- [Schermi e telefoni](#schermi-e-telefoni)
-- [Prestazioni](#prestazioni)
-- [Provarlo in locale](#provarlo-in-locale)
+## Contents
 
-## Come si gioca
+- [How to play](#how-to-play)
+- [Game flow](#game-flow)
+- [Inside a race](#inside-a-race)
+- [The cars](#the-cars)
+- [The regions](#the-regions)
+- [How it works](#how-it-works)
+- [Screens and phones](#screens-and-phones)
+- [Performance](#performance)
+- [Run it locally](#run-it-locally)
 
-Si vince arrivando al traguardo, a 5.000 metri, prima di perdere le cinque vite. Più auto sfiori, salti e superi, più punti fai.
+## How to play
 
-| Azione | Tastiera | Telefono |
+You win by reaching the finish line, 5,000 metres away, before losing all five lives. The more cars you skim past and jump over, the more points you score.
+
+| Action | Keyboard | Phone |
 | --- | --- | --- |
-| Sterzare | `←` `→` oppure `A` `D` | Trascina il volante, o inclina il telefono |
-| Accelerare | `↑` oppure `W` | Pedale Gas |
-| Frenare | `↓` oppure `S` | Pedale Freno |
-| Nitro | `Spazio` | Pulsante NOS |
-| Clacson | `H` | Pulsante clacson, o centro del volante |
-| Pausa | `P` oppure `Esc` | Pulsante in alto |
-| Musica | `M` | Pulsante in alto |
+| Steer | `←` `→` or `A` `D` | Drag the wheel, or tilt the phone |
+| Accelerate | `↑` or `W` | Gas pedal |
+| Brake | `↓` or `S` | Brake pedal |
+| Nitro | `Space` | NOS button |
+| Horn | `H` | Horn button, or centre of the wheel |
+| Pause | `P` or `Esc` | Button at the top |
+| Music | `M` | Button at the top |
 
-Il clacson serve davvero: se c'è spazio, l'auto davanti si sposta.
+The horn really works: if there is room, the car ahead moves over.
 
-## Il flusso del gioco
+## Game flow
 
 ```mermaid
 flowchart TD
-    H[Home] -->|Gioca| A[Concessionario]
-    H -->|Riparti| G[Corsa]
-    A -->|Scegli la pista| M[Cartina d'Italia]
-    M -->|Parti| G
-    G --> F[Fine corsa]
-    F -->|Prossima regione| G
+    H[Home] -->|Play| A[Showroom]
+    H -->|Drive again| G[Race]
+    A -->|Choose the track| M[Map of Italy]
+    M -->|Start| G
+    G --> F[Race over]
+    F -->|Next region| G
 ```
 
-La barra in alto permette di passare tra Home, Auto e Pista mentre scegli. Da pausa e fine corsa si può ricominciare, cambiare auto, cambiare pista o tornare alla home.
+The bar at the top switches between Home, Cars and Track while you choose. From the pause and race over screens you can restart, change car, change track or go back home.
 
-**Home.** "Riparti" compare dopo la prima corsa e rilancia subito l'ultima auto sull'ultima pista.
+**Home.** "Drive again" appears after your first race and starts the last car on the last track. The last button at the bottom switches between English and Italian.
 
-![La home con il titolo e l'auto scelta](immagini/home.jpg)
+![The home screen with the title and the chosen car](images/home.jpg)
 
-**Concessionario.** L'auto è esposta su una pedana: si può girare trascinandola, cambiarle colore e leggere la scheda tecnica. Le auto sono in ordine di difficoltà.
+**Showroom.** The car stands on a platform: drag to turn it, change its colour and read its spec sheet. Cars are sorted by difficulty.
 
-![La spider rossa nel concessionario con la scheda tecnica](immagini/concessionario.jpg)
+![The red spider in the showroom with its spec sheet](images/showroom.jpg)
 
-**Cartina.** Un plastico dell'Italia su un tavolo di legno, con un monumento per ogni regione. Il pannello mostra cosa si vedrà lungo la strada e il record su quella pista.
+**Map.** A relief model of Italy on a wooden table, with one landmark for each region. The panel shows what you will see along the road and your best score on that track.
 
-![Il plastico dell'Italia con le nove regioni](immagini/cartina.jpg)
+![The relief model of Italy with its nine regions](images/map.jpg)
 
-## Dentro una corsa
+## Inside a race
 
-La corsa è una piccola macchina a stati. Lo stato decide cosa si aggiorna a ogni fotogramma.
+A race is a small state machine. The state decides what gets updated on every frame.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Conto
-    Conto --> Guida: Via!
-    Guida --> Pausa: tasto, rotazione del telefono o cambio scheda
-    Pausa --> Guida: Riprendi
-    Guida --> Vittoria: 5.000 m
-    Guida --> Sconfitta: vite finite
-    Vittoria --> [*]
-    Sconfitta --> [*]
+    [*] --> Countdown
+    Countdown --> Driving: Go!
+    Driving --> Paused: key, phone rotation or tab change
+    Paused --> Driving: Resume
+    Driving --> Won: 5,000 m
+    Driving --> Lost: no lives left
+    Won --> [*]
+    Lost --> [*]
 ```
 
-Durante la guida ogni fotogramma segue sempre lo stesso ordine:
+While driving, every frame follows the same order:
 
-1. **Comandi:** legge tasti, volante o inclinazione del telefono.
-2. **Fisica:** calcola velocità, sterzo, pendenza e salto.
-3. **Traffico:** aggiorna distanze, frecce e cambi di corsia.
-4. **Contatti:** controlla urti, sfioramenti e bonus raccolti.
-5. **Scena:** muove telecamera, luci e capelli al vento.
-6. **Strada:** crea ciò che sta per arrivare ed elimina ciò che è passato.
-7. **Uscita:** aggiorna cruscotto e suoni, poi disegna.
+1. **Controls:** reads the keys, the wheel or the phone's tilt.
+2. **Physics:** works out speed, steering, slope and jumps.
+3. **Traffic:** updates distances, turn signals and lane changes.
+4. **Contacts:** checks crashes, near misses and collected bonuses.
+5. **Scene:** moves the camera, the lights and the hair in the wind.
+6. **Road:** creates what is coming up and removes what has gone by.
+7. **Output:** updates the dashboard and the sounds, then draws.
 
-### Cosa si incontra
+### What you meet
 
-| Elemento | Effetto |
+| Item | Effect |
 | --- | --- |
-| Gallerie | Cambiano luce, eco e rumore. In Veneto non ci sono |
-| Lavori stradali | Chiudono una o due corsie. I coni volano via, barili ed escavatori costano una vita |
-| Rampe gialle | Si salta sopra il traffico |
-| Bombola azzurra | Ricarica il nitro di 35 |
-| Scudo | 8 secondi di protezione |
-| Clessidra | Rallenta il tempo per 4,5 secondi |
-| Punti doppi | Per 10 secondi |
-| Cuore | Una vita in più, se ne manca qualcuna |
-| Piazzole di sosta | Ogni circa mille metri, con qualche sorpresa |
+| Tunnels | They change light, echo and noise. Veneto has none |
+| Roadworks | They close one or two lanes. Cones fly away, barrels and diggers cost a life |
+| Yellow ramps | You jump over the traffic |
+| Blue canister | Refills nitro by 35 |
+| Shield | 8 seconds of protection |
+| Hourglass | Slows time down for 4.5 seconds |
+| Double points | For 10 seconds |
+| Heart | One extra life, if you have lost any |
+| Rest areas | About every thousand metres, with a few surprises |
 
-Il traffico cresce con la distanza: si parte da 6 veicoli attorno a te e si arriva a 15, tra auto, camion e pullman.
+Traffic grows with distance: it starts with 6 vehicles around you and reaches 15, including cars, trucks and coaches.
 
-### Come si fanno i punti
+### Scoring
 
-`punti = (metri percorsi + bonus) × moltiplicatore dell'auto`
+`points = (metres driven + bonus) × car multiplier`
 
-- **Sfiorare un'auto:** 100 punti, moltiplicati per la combo se ne sfiori altre entro 3 secondi.
-- **Saltare sopra un veicolo:** 250 punti.
-- **Restare in aria:** circa 300 punti al secondo.
-- **Trovare un segreto:** 500 punti.
+- **Near miss:** 100 points, multiplied by the combo if you skim more cars within 3 seconds.
+- **Jumping over a vehicle:** 250 points.
+- **Staying in the air:** about 300 points per second.
+- **Finding a secret:** 500 points.
 
-Un urto toglie una vita e quasi metà della velocità, poi lascia 3 secondi di invulnerabilità.
+A crash costs one life and almost half your speed, then gives you 3 seconds of invulnerability.
 
 <details>
-<summary>I cinque segreti (attenzione, spoiler)</summary>
+<summary>The five secrets (spoilers ahead)</summary>
 
-1. Suona il clacson al signore che fa la pipì in una piazzola.
-2. Suona il clacson quando passa la slitta di Babbo Natale.
-3. Trova l'UFO che rapisce una mucca.
-4. Salta sopra un pullman.
-5. Attiva l'auto d'oro: sette tocchi rapidi sul cruscotto, oppure ↑ ↑ ↓ ↓ ← → ← → B A.
+1. Honk at the man having a pee in a rest area.
+2. Honk when Santa's sleigh flies by.
+3. Find the UFO abducting a cow.
+4. Jump over a coach.
+5. Unlock the golden car: seven quick taps on the dashboard, or ↑ ↑ ↓ ↓ ← → ← → B A.
 
 </details>
 
-## Le auto
+## The cars
 
-La difficoltà dipende dall'auto: quelle più veloci lasciano meno tempo per reagire, ma valgono più punti. Le velocità sono quelle raggiunte nel gioco, in piano.
+Difficulty depends on the car: faster ones leave less time to react but are worth more points. These are the speeds reached in the game, on flat road.
 
-| Auto | Difficoltà | Velocità | Con il nitro | Punti |
+| Car | Difficulty | Speed | With nitro | Points |
 | --- | --- | --- | --- | --- |
-| Fiat Panda 45 (1980) | Facile | 144 km/h | 202 km/h | ×1 |
-| Fiat 500 Abarth 695 SS (1964) | Facile | 140 km/h | 209 km/h | ×1,05 |
-| Alfa Romeo Junior Ibrida (2024) | Impegnativa | 205 km/h | 266 km/h | ×1,3 |
-| Mini Cooper (2018) | Impegnativa | 209 km/h | 274 km/h | ×1,35 |
-| Lancia Delta HF Integrale (1991) | Difficile | 220 km/h | 288 km/h | ×1,5 |
-| BMW 135i Coupé (2008) | Difficile | 248 km/h | 317 km/h | ×1,65 |
-| Porsche 911 Carrera S (2019) | Da esperti | 266 km/h | 335 km/h | ×1,85 |
-| Spider V8 (2019) | Da esperti | 281 km/h | 346 km/h | ×2 |
+| Fiat Panda 45 (1980) | Easy | 144 km/h | 202 km/h | ×1 |
+| Fiat 500 Abarth 695 SS (1964) | Easy | 140 km/h | 209 km/h | ×1.05 |
+| Alfa Romeo Junior Ibrida (2024) | Challenging | 205 km/h | 266 km/h | ×1.3 |
+| Mini Cooper (2018) | Challenging | 209 km/h | 274 km/h | ×1.35 |
+| Lancia Delta HF Integrale (1991) | Hard | 220 km/h | 288 km/h | ×1.5 |
+| BMW 135i Coupé (2008) | Hard | 248 km/h | 317 km/h | ×1.65 |
+| Porsche 911 Carrera S (2019) | Expert | 266 km/h | 335 km/h | ×1.85 |
+| Spider V8 (2019) | Expert | 281 km/h | 346 km/h | ×2 |
 
-## Le regioni
+## The regions
 
-| Regione | Cosa si vede |
+| Region | What you see |
 | --- | --- |
-| Toscana | Torre di Pisa, Duomo di Firenze, San Gimignano |
-| Lazio | Colosseo, San Pietro, acquedotti romani |
-| Veneto | San Marco, Rialto, Burano e la laguna |
-| Campania | Vesuvio, Positano, i Faraglioni |
-| Puglia | Trulli, Castel del Monte, Ostuni |
-| Sicilia | Etna, Tempio della Concordia, Noto |
-| Trentino-Alto Adige | Dolomiti, baite, funivia |
-| Piemonte | Mole Antonelliana, Langhe, Monviso |
-| Liguria | Cinque Terre, Portofino, la Lanterna di Genova |
+| Tuscany | Leaning Tower of Pisa, Florence Cathedral, San Gimignano |
+| Lazio | Colosseum, St Peter's, Roman aqueducts |
+| Veneto | St Mark's, Rialto, Burano and the lagoon |
+| Campania | Vesuvius, Positano, the Faraglioni rocks |
+| Puglia | Trulli houses, Castel del Monte, Ostuni |
+| Sicily | Etna, Temple of Concordia, Noto |
+| Trentino-South Tyrol | Dolomites, mountain huts, cable car |
+| Piedmont | Mole Antonelliana, Langhe hills, Monviso |
+| Liguria | Cinque Terre, Portofino, the Genoa lighthouse |
 
-Ogni regione ha le sue curve, i suoi dislivelli, la sua vegetazione e la sua luce. In Piemonte si guida di sera.
+Each region has its own bends, slopes, vegetation and light. In Piedmont you drive in the evening.
 
-![Una 911 tra le vigne del Piemonte al tramonto](immagini/corsa-piemonte.jpg)
+![A 911 among the vineyards of Piedmont at dusk](images/race-piedmont.jpg)
 
-## Come è fatto
+## How it works
 
-Tutto il gioco sta in un solo file, `index.html`: pagina, stile e codice. Non ci sono modelli 3D, foto o file audio da scaricare, perché forme, superfici e suoni vengono generati dal codice all'avvio. Da fuori arrivano solo [three.js](https://threejs.org/) 0.160 e i caratteri Saira.
+The whole game is one file, `index.html`: page, style and code. There are no 3D models, photos or audio files to download, because shapes, surfaces and sounds are generated by the code at startup. Only [three.js](https://threejs.org/) 0.160 and the Saira fonts come from outside.
 
-| File | A cosa serve |
+| File | Purpose |
 | --- | --- |
-| `index.html` | Il gioco completo |
-| `manifest.webmanifest` | Permette di installarlo sulla schermata Home |
-| `icon.png` | L'icona |
-| `immagini/` | Le schermate di questa pagina |
+| `index.html` | The complete game |
+| `manifest.webmanifest` | Lets you install it on the Home Screen |
+| `icon.png` | The icon |
+| `README.md`, `README.it.md` | This page, in English and Italian |
+| `images/`, `immagini/` | The screenshots in English and Italian |
 
-### La strada
+### The road
 
-La strada è una funzione matematica. Data la distanza percorsa, somme di seni e coseni danno posizione, curva e pendenza di quel punto. Auto, traffico, guardrail e monumenti usano solo due coordinate: quanto sono avanti e quanto sono di lato.
+The road is a mathematical function. Given the distance driven, sums of sines and cosines return the position, bend and slope at that point. Cars, traffic, guardrails and landmarks use just two coordinates: how far ahead they are and how far to the side.
 
-L'asfalto viene costruito a tratti di 80 metri poco prima che servano ed eliminato dopo il passaggio. Gallerie, cantieri e rampe nascono circa 800 metri più avanti.
+The asphalt is built in 80-metre sections shortly before it is needed and removed once you have passed. Tunnels, roadworks and ramps are created about 800 metres ahead.
 
-### Le auto
+### The car models
 
-Ogni auto è descritta da una scheda di proporzioni e profili. Una funzione comune, `makeHard`, la trasforma in carrozzeria continua, vetri, abitacolo, ruote e fari, poi ogni modello aggiunge i propri dettagli. La vernice ha uno strato trasparente lucido che riflette l'ambiente.
+Each car is described by a sheet of proportions and profiles. A shared function, `makeHard`, turns it into a continuous body, windows, cabin, wheels and lights, then each model adds its own details. The paint has a glossy clear coat that reflects the surroundings.
 
-### Il traffico
+### The traffic
 
-Ogni veicolo tiene la distanza da chi ha davanti, mette la freccia prima di cambiare corsia, controlla che ci sia posto e lascia libere le corsie chiuse dai lavori. I veicoli usciti di scena vengono riutilizzati.
+Every vehicle keeps its distance from the one ahead, signals before changing lane, checks that there is room and stays out of lanes closed by roadworks. Vehicles that leave the scene are reused.
 
-### I suoni
+### The sounds
 
-Motore, effetti e musica sono sintetizzati con la Web Audio API. Il suono del motore segue i giri e le marce e cambia tono da un'auto all'altra. La musica è un piccolo sequencer a 112 battute al minuto.
+Engine, effects and music are synthesised with the Web Audio API. The engine sound follows revs and gears and has a different tone for each car. The music is a small sequencer running at 112 beats per minute.
 
-### I dati salvati
+### The languages
 
-Auto scelta, ultima pista e record restano nella memoria del browser, sul dispositivo. Il gioco non ha un server e non invia i punteggi a nessuno. Per scaricare three.js e i caratteri il browser contatta jsDelivr e Google Fonts.
+The game is in Italian and English. The first time, it follows your browser's language, then it remembers your choice. To open it directly in one language, add `?lang=en` or `?lang=it` to the address.
 
-## Schermi e telefoni
+In the code the texts are written in Italian, and the `EN` dictionary at the top of `index.html` holds the translations. Switching happens on the fly, without reloading the page: numbers, spec sheets and the names of the seas on the map change too. Road signs stay in Italian, because you are driving in Italy.
 
-In orizzontale la strada riempie lo schermo e i comandi stanno ai lati. In verticale il cruscotto occupa la parte bassa.
+### Saved data
 
-![La corsa su un telefono in orizzontale](immagini/telefono-orizzontale.jpg)
+Your car, last track, language and best scores stay in the browser's storage, on your device. The game has no server and sends your scores to no one. To download three.js and the fonts, the browser contacts jsDelivr and Google Fonts.
 
-<img src="immagini/telefono-verticale.jpg" alt="La corsa su un telefono in verticale" width="300">
+## Screens and phones
 
-Quando giri il telefono il gioco ricalcola le misure e va in pausa, così riparti con calma.
+In landscape the road fills the screen and the controls sit at the sides. In portrait the dashboard takes the lower part.
 
-**Schermo intero**
+![The race on a phone in landscape](images/phone-landscape.jpg)
 
-- **Android e iPad:** pulsante "Schermo intero" nella home e in pausa, se il browser lo consente.
-- **iPhone:** Safari non offre lo schermo intero alle pagine come questa. La via consigliata è Condividi, poi "Aggiungi alla schermata Home", e aprire il gioco dall'icona. In orizzontale c'è anche "Nascondi la barra", non ancora verificato su un iPhone reale.
+<img src="images/phone-portrait.jpg" alt="The race on a phone in portrait" width="300">
 
-## Prestazioni
+When you rotate the phone, the game recalculates its layout and pauses, so you can start again calmly.
 
-- **Meno oggetti da disegnare:** i pezzi fermi con lo stesso materiale vengono uniti, e alberi e arredi ripetuti si disegnano in gruppo.
-- **Telefono più leggero:** niente effetto bagliore, ombre aggiornate un fotogramma sì e uno no, cartina preparata solo quando la apri.
-- **Risoluzione automatica:** se i fotogrammi rallentano per due controlli di fila la risoluzione scende di un gradino. Se non è servito, torna subito alta.
+**Full screen**
+
+- **Android and iPad:** "Full screen" button on the home and pause screens, if the browser allows it.
+- **iPhone:** Safari does not offer full screen to pages like this one. The recommended way is Share, then "Add to Home Screen", and opening the game from its icon. In landscape there is also "Hide the bar", not yet verified on a real iPhone.
+
+## Performance
+
+- **Fewer objects to draw:** static parts that share a material are merged, and repeated trees and roadside items are drawn in groups.
+- **Lighter on phones:** no glow effect, shadows updated every other frame, map prepared only when you open it.
+- **Automatic resolution:** if frames slow down for two checks in a row, the resolution drops one step. If that did not help, it goes straight back up.
 
 ```mermaid
 flowchart TD
-    M[Misura i fotogrammi] --> L{Lenti due volte di fila?}
+    M[Measure the frames] --> L{Slow twice in a row?}
     L -->|No| M
-    L -->|Sì| B[Abbassa la risoluzione]
-    B --> Q{È migliorato?}
-    Q -->|Sì| M
-    Q -->|No| R[Torna alta e aspetta 90 s]
+    L -->|Yes| B[Lower the resolution]
+    B --> Q{Any better?}
+    Q -->|Yes| M
+    Q -->|No| R[Raise it again and wait 90 s]
     R --> M
 ```
 
-## Provarlo in locale
+## Run it locally
 
-Serve solo un piccolo server web e la connessione a internet per three.js:
+All you need is a small web server and an internet connection for three.js:
 
 ```bash
 git clone https://github.com/Chircoff/fuga-nel-traffico.git
@@ -232,10 +241,10 @@ cd fuga-nel-traffico
 python3 -m http.server 8000
 ```
 
-Poi apri `http://localhost:8000`.
+Then open `http://localhost:8000`.
 
-Il sito è servito da GitHub Pages: ogni modifica al ramo `main` va online da sola dopo poco.
+The site is served by GitHub Pages: every change to the `main` branch goes live by itself shortly after.
 
 ---
 
-Progetto amatoriale, senza legami con le case automobilistiche. Nomi e marchi appartengono ai rispettivi proprietari.
+A hobby project, not affiliated with any car maker. Names and trademarks belong to their respective owners.
