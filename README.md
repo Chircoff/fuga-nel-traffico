@@ -37,19 +37,16 @@ Il clacson serve davvero: se c'è spazio, l'auto davanti si sposta.
 ## Il flusso del gioco
 
 ```mermaid
-flowchart LR
-    C[Caricamento] --> H[Home]
-    H -->|Gioca o Auto| A[Concessionario]
-    H -->|Piste| M[Cartina d'Italia]
+flowchart TD
+    H[Home] -->|Gioca| A[Concessionario]
     H -->|Riparti| G[Corsa]
-    A <--> M
+    A -->|Scegli la pista| M[Cartina d'Italia]
     M -->|Parti| G
     G --> F[Fine corsa]
-    F -->|Prossima regione o Rigioca| G
-    F --> A
-    F --> M
-    F -->|Menu| H
+    F -->|Prossima regione| G
 ```
+
+La barra in alto permette di passare tra Home, Auto e Pista mentre scegli. Da pausa e fine corsa si può ricominciare, cambiare auto, cambiare pista o tornare alla home.
 
 **Home.** "Riparti" compare dopo la prima corsa e rilancia subito l'ultima auto sull'ultima pista.
 
@@ -81,15 +78,13 @@ stateDiagram-v2
 
 Durante la guida ogni fotogramma segue sempre lo stesso ordine:
 
-```mermaid
-flowchart TD
-    I[Comandi: tasti, volante o inclinazione] --> P[Fisica: velocità, sterzo, pendenza, salto]
-    P --> T[Traffico: distanze, frecce, cambi di corsia]
-    T --> U[Urti, sfioramenti, bonus]
-    U --> V[Telecamera, luci, capelli al vento]
-    V --> S[Strada: crea ciò che arriva, elimina ciò che è passato]
-    S --> D[Cruscotto, suoni, disegno]
-```
+1. **Comandi:** legge tasti, volante o inclinazione del telefono.
+2. **Fisica:** calcola velocità, sterzo, pendenza e salto.
+3. **Traffico:** aggiorna distanze, frecce e cambi di corsia.
+4. **Contatti:** controlla urti, sfioramenti e bonus raccolti.
+5. **Scena:** muove telecamera, luci e capelli al vento.
+6. **Strada:** crea ciò che sta per arrivare ed elimina ciò che è passato.
+7. **Uscita:** aggiorna cruscotto e suoni, poi disegna.
 
 ### Cosa si incontra
 
@@ -217,7 +212,7 @@ Quando giri il telefono il gioco ricalcola le misure e va in pausa, così ripart
 - **Risoluzione automatica:** se i fotogrammi rallentano per due controlli di fila la risoluzione scende di un gradino. Se non è servito, torna subito alta.
 
 ```mermaid
-flowchart LR
+flowchart TD
     M[Misura i fotogrammi] --> L{Lenti due volte di fila?}
     L -->|No| M
     L -->|Sì| B[Abbassa la risoluzione]
